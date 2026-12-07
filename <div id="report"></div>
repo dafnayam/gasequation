@@ -147,26 +147,23 @@ E – בדיקה |
 גרירת אצבע על המעבדה – מצלמה
 </div>
 
+
 <div id="namePanel">
 
   <label for="playerName">
-    בחרו כינוי לטבלת האלופים
+    הזינו שם/כינוי לטבלת האלופים
   </label>
 
   <input
     id="playerName"
     type="text"
     maxlength="24"
-    placeholder="הכינוי שלכם"
+    placeholder="שם/כינוי"
     autocomplete="off"
   >
 
-  <small>
-    אין צורך להזין שם אמיתי
-  </small>
-
   <p id="nameError" hidden>
-    יש להזין כינוי תקין לפני תחילת המשחק
+    יש להזין שם/כינוי לפני תחילת המשחק
   </p>
 
   <button id="openLeaderboard">
@@ -174,6 +171,7 @@ E – בדיקה |
   </button>
 
 </div>
+
 
 <h3>בחרו דמות והתחילו!</h3>
 
@@ -374,7 +372,7 @@ aria-label="בדיקת פריט">E</button>
         <thead>
           <tr>
             <th>דירוג</th>
-            <th>כינוי</th>
+            <th>שם/כינוי</th>
             <th>ניקוד</th>
             <th>פרמטרים</th>
             <th>זמן</th>
