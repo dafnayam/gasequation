@@ -1,20 +1,83 @@
 
+/* GAS LAB ESCAPE — VERSION 4 */
+
+:root {
+    --bg: #071827;
+    --panel: #10283b;
+    --button: #164b60;
+    --accent: #80e8ef;
+    --border: #39798e;
+    --text: #eafaff;
+    --muted: #a9dce7;
+    --danger: #ff6475;
+    --sidebar: 280px;
+}
+
 * {
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    background: #071827;
-    color: #eafaff;
-    font: 16px Arial, sans-serif;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
 }
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px Arial, sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+button {
+    border: 1px solid var(--accent);
+    background: var(--button);
+    color: white;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:hover {
+    background: #226d83;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: wait;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+h2, h3 {
+    color: var(--muted);
+}
+
+h3 {
+    font-size: 16px;
+    margin: 15px 0 8px;
+}
+
+/* GAME AREA */
 
 #stage {
     position: absolute;
-    inset: 0 260px 0 0;
+    inset: 0 var(--sidebar) 0 0;
     direction: ltr;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
 }
 
 #stage canvas {
@@ -22,224 +85,117 @@ body {
     touch-action: none;
 }
 
-aside {
+/* DESKTOP SIDEBAR */
+
+#hud {
     position: absolute;
     right: 0;
     top: 0;
     bottom: 0;
-    width: 260px;
-    padding: 18px;
-    background: #10283b;
-    overflow: auto;
-    border-left: 1px solid #36768a;
+    width: var(--sidebar);
+    padding: 15px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
 }
 
-h2 {
-    font-size: 17px;
-    color: #80e8ef;
-    letter-spacing: 2px;
+#hudHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
 }
 
-h3 {
+#hudHeader h2 {
     font-size: 15px;
-    margin: 18px 0 6px;
-    color: #a9dce7;
-}
-
-#eq {
-    font-size: 21px;
-    background: #071827;
-    padding: 12px;
-    border-radius: 8px;
-    text-align: center;
-}
-
-#extra, #keys {
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-#map {
-    width: 100%;
-    height: auto;
-    margin-top: 15px;
-    background: #071827;
-    border-radius: 8px;
-}
-
-button {
-    border: 1px solid #70dce7;
-    background: #164b60;
-    color: white;
-    border-radius: 9px;
-    padding: 12px 20px;
-    font: inherit;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #226d83;
-}
-
-.overlay {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: #071827df;
-    z-index: 5;
-    padding: 20px;
-}
-
-.overlay article {
-    max-width: 650px;
-    text-align: center;
-    padding: 35px;
-    border: 1px solid #39798e;
-    border-radius: 22px;
-    background: #10283b;
-    line-height: 1.7;
-}
-
-.overlay h1 {
-    font-size: clamp(28px, 5vw, 48px);
-    line-height: 1.2;
-}
-
-.overlay small {
-    color: #80e8ef;
-    letter-spacing: 3px;
-}
-
-[hidden] {
-    display: none !important;
-}
-
-#toast {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    max-width: 65%;
-    background: #10283bea;
-    padding: 12px 20px;
-    border-radius: 10px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity .2s;
-}
-
-#touch {
-    display: none;
-    position: absolute;
-    bottom: 15px;
-    left: 15px;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin: 0;
+    white-space: nowrap;
     direction: ltr;
+}
+
+.header-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.header-actions button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+/* SCORE, TIMER AND LIVES */
+
+#stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 12px;
+}
+
+.stat {
+    background: var(--bg);
+    padding: 10px 3px;
+    border-radius: 8px;
     text-align: center;
 }
 
-#touch button {
-    padding: 14px;
-    touch-action: none;
-}
-
-@media (pointer: coarse) {
-    #touch {
-        display: block;
-    }
-}
-
-@media (max-width: 650px) {
-    aside {
-        width: 155px;
-        padding: 8px;
-        font-size: 12px;
-    }
-
-    #stage {
-        right: 155px;
-    }
-
-    #eq {
-        font-size: 13px;
-        padding: 5px;
-    }
-
-    h3 {
-        margin-top: 9px;
-    }
-
-    #map {
-        margin-top: 5px;
-    }
-}
-
-#keys {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-}
-
-#keys button {
-    padding: 3px;
-    background: #263b49;
-}
-
-#keys img {
-    width: 100%;
+.stat span {
     display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
 }
 
-#keyImage {
+.stat strong {
     display: block;
-    max-width: min(70vw, 650px);
-    max-height: 65vh;
-    object-fit: contain;
-    cursor: pointer;
-    margin: auto auto 15px;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
 }
 
-#intro button img {
-    display: block;
-    width: 100px;
-    height: 130px;
-    object-fit: contain;
-    margin: auto;
+#scoreValue {
+    color: var(--accent);
 }
 
-#intro button {
-    display: inline-block;
-    vertical-align: middle;
+#livesValue {
+    color: #ff8e9c;
+    letter-spacing: 1px;
 }
 
-#intro article {
-    background:
-        linear-gradient(#10283be8, #10283bf5),
-        url(assets/lab.png) center/cover;
+#timerValue.urgent {
+    color: var(--danger);
 }
 
-/* VERSION 3 */
+/* GAS CONSTANT */
 
 .gas-constant {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    font-size: 20px;
-    font-weight: bold;
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 10px;
     padding: 12px;
-    margin: 12px 0;
-    background: #071827;
-    border-radius: 12px;
-    color: #eafaff;
+    margin: 10px auto;
+    font-size: 22px;
+    font-weight: bold;
+    direction: ltr;
+    white-space: nowrap;
 }
 
 .fraction {
     display: inline-flex;
     flex-direction: column;
-    align-items: stretch;
     text-align: center;
-    vertical-align: middle;
     line-height: 1.4;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .fraction span:first-child {
@@ -251,29 +207,168 @@ button:hover {
     padding: 3px 7px 0;
 }
 
-#intro article {
-    max-width: 800px;
-    max-height: 94vh;
-    overflow-y: auto;
-    padding: 20px 30px;
-    background: linear-gradient(
-        #10283bf0,
-        #10283bf5
-    ), url(assets/lab.jpg) center/cover;
+#hud .gas-constant {
+    font-size: 16px;
 }
 
-#intro h1 {
+/* EQUATION */
+
+#eq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 12px 6px;
+    font-size: 16px;
+}
+
+#eq span {
+    white-space: nowrap;
+}
+
+#eq .found {
+    color: #72e6b9;
+    font-weight: bold;
+}
+
+/* INVENTORY */
+
+details {
+    margin-top: 12px;
+    border-radius: 9px;
+    background: #0c2030;
+    padding: 10px;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#extra {
+    padding-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+#keys {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+}
+
+#keys button {
+    background: #263b49;
+    padding: 4px;
+    min-width: 0;
+}
+
+#keys img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+#keyCount {
+    font-size: 12px;
+    color: var(--accent);
+}
+
+/* MINIMAP */
+
+#mapPanel {
+    margin-top: 15px;
+}
+
+#map {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    background: var(--bg);
+    border-radius: 8px;
+}
+
+/* OVERLAY WINDOWS */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #071827e8;
+    z-index: 100;
+    padding: 15px;
+}
+
+.overlay article {
+    width: min(100%, 650px);
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow-y: auto;
+    text-align: center;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: var(--panel);
+    line-height: 1.65;
+    overscroll-behavior: contain;
+}
+
+.overlay h1 {
+    font-size: clamp(27px, 5vw, 45px);
+    line-height: 1.2;
     margin: 12px 0;
 }
 
-#intro p {
+.overlay small {
+    color: var(--accent);
+    letter-spacing: 1.5px;
+}
+
+.overlay p {
     margin: 10px 0;
+}
+
+/* INTRO SCREEN */
+
+#intro article {
+    width: min(100%, 800px);
+    background:
+        linear-gradient(#10283bf0, #10283bf5),
+        url(assets/lab.jpg) center/cover;
+}
+
+#intro h3 {
+    font-size: 19px;
+}
+
+.instructions {
+    text-align: right;
+    padding-right: 24px;
+    margin: 14px 0;
+}
+
+.instructions li {
+    margin: 8px 0;
 }
 
 .controls {
     font-size: 14px;
-    color: #a9dce7;
-    line-height: 1.5;
+    line-height: 1.7;
+    background: var(--bg);
+    border-radius: 9px;
+    padding: 10px;
+    color: var(--muted);
 }
 
 .characters {
@@ -282,58 +377,488 @@ button:hover {
     gap: 20px;
 }
 
-#intro .characters button {
+.characters button {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     width: 155px;
-    background: #164b6040;
     padding: 12px;
+    background: #164b6040;
 }
 
-#intro .characters img {
+.characters img {
     display: block;
     width: 125px;
-    height: 180px;
+    height: 160px;
     object-fit: contain;
     object-position: center;
     background: transparent;
-    margin: 0 auto 10px;
+    margin: 0 auto 8px;
 }
 
-#itemModal article {
-    width: min(90vw, 600px);
+#load {
+    color: var(--muted);
+    font-size: 13px;
 }
+
+/* ITEM COLLECTION */
 
 #itemText {
-    font-size: clamp(30px, 7vw, 58px);
+    font-size: clamp(28px, 7vw, 58px);
     font-weight: bold;
-    color: #ffffff;
-    padding: 30px 10px;
+    padding: 28px 5px;
+    color: white;
     overflow-wrap: anywhere;
 }
 
 .item-actions {
     display: flex;
     justify-content: center;
-    gap: 20px;
+    gap: 15px;
+    margin-top: 15px;
 }
 
-#itemAccept,
-#itemReject {
+.item-actions button {
     min-width: 120px;
-    background: #164b60;
-    border-color: #70dce7;
-    font-size: 19px;
+    font-size: 18px;
+    background: var(--button);
 }
 
-#itemAccept:hover,
-#itemReject:hover {
+.item-actions button:hover {
     background: #226d83;
 }
 
-#hud .gas-constant {
-    font-size: 15px;
+.item-actions small {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
 }
 
+#keyImage {
+    display: block;
+    max-width: 100%;
+    max-height: 52vh;
+    object-fit: contain;
+    margin: 12px auto;
+}
+
+/* HELP AND RESULTS */
+
+.score-guide {
+    background: var(--bg);
+    padding: 12px;
+    border-radius: 10px;
+    text-align: right;
+}
+
+.score-guide div {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px;
+    border-bottom: 1px solid #ffffff12;
+}
+
+.score-guide b {
+    direction: ltr;
+    color: var(--accent);
+}
+
+#report {
+    margin: 20px 0;
+    line-height: 1.9;
+}
+
+/* NOTIFICATIONS */
+
+#toast {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    max-width: 65%;
+    background: #10283bf2;
+    padding: 12px 18px;
+    border-radius: 10px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+    z-index: 20;
+}
+
+/* TOUCH CONTROLS */
+
+#touch {
+    display: none;
+}
+
+.mobile-only {
+    display: none !important;
+}
+
+#joystick {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #ffffffe0;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 12px #0004;
+    touch-action: none;
+    user-select: none;
+    pointer-events: auto;
+}
+
+#joystickRing {
+    position: absolute;
+    inset: 13px;
+    border: 1px dashed #9aa5aa;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+#joystickKnob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    background: #20242a;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+#touchAction {
+    position: absolute;
+    right: 18px;
+    bottom: 30px;
+    width: 65px;
+    height: 65px;
+    padding: 0;
+    border-radius: 50%;
+    background: #164b60ee;
+    border: 2px solid var(--accent);
+    font-size: 27px;
+    font-weight: bold;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+/* MOBILE — PORTRAIT */
+
+@media (pointer: coarse), (max-width: 700px) {
+
+    .desktop-only {
+        display: none !important;
+    }
+
+    .mobile-only {
+        display: block !important;
+    }
+
+    body {
+        --top-height: 150px;
+        --bottom-height: 150px;
+        --game-height: calc(
+            100dvh - var(--top-height) - var(--bottom-height)
+        );
+    }
+
+    #stage {
+        inset: auto;
+        top: var(--top-height);
+        left: 0;
+        width: 100%;
+        height: var(--game-height);
+    }
+
+    #hud {
+        position: static;
+        width: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        overflow: visible;
+    }
+
+    #hudHeader {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 42px;
+        padding: 5px 12px;
+        margin: 0;
+        background: var(--panel);
+    }
+
+    #hudHeader h2 {
+        font-size: 13px;
+    }
+
+    .header-actions button {
+        width: 30px;
+        height: 30px;
+        font-size: 17px;
+    }
+
+    #stats {
+        position: absolute;
+        top: 42px;
+        left: 8px;
+        right: 8px;
+        height: 56px;
+        margin: 0;
+    }
+
+    .stat {
+        padding: 5px 3px;
+        background: var(--panel);
+    }
+
+    .stat span {
+        margin-bottom: 2px;
+        font-size: 10px;
+    }
+
+    .stat strong {
+        font-size: 19px;
+    }
+
+    #constantPanel {
+        position: absolute;
+        top: 101px;
+        left: 8px;
+        right: 8px;
+        height: 46px;
+    }
+
+    #constantPanel .gas-constant {
+        height: 46px;
+        padding: 4px;
+        margin: 0;
+        font-size: 15px;
+        background: var(--panel);
+    }
+
+    #constantPanel .fraction {
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    #mapPanel {
+        position: absolute;
+        top: calc(var(--top-height) + 8px);
+        right: 8px;
+        width: 88px;
+        margin: 0;
+        z-index: 5;
+        opacity: .9;
+        pointer-events: none;
+    }
+
+    #map {
+        border: 1px solid var(--border);
+    }
+
+    #equationPanel {
+        position: absolute;
+        top: calc(
+            var(--top-height) + var(--game-height)
+        );
+        left: 0;
+        right: 0;
+        height: 62px;
+        background: var(--panel);
+        padding: 3px 8px;
+    }
+
+    #equationPanel h3 {
+        font-size: 11px;
+        text-align: center;
+        margin: 2px 0 4px;
+    }
+
+    #eq {
+        font-size: 14px;
+        padding: 6px;
+        gap: 4px;
+    }
+
+    #extraPanel,
+    #keysPanel {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        margin: 0;
+        padding: 8px 12px;
+        z-index: 15;
+        background: var(--panel);
+    }
+
+    #extraPanel {
+        bottom: 44px;
+    }
+
+    #keysPanel {
+        bottom: 5px;
+    }
+
+    #extraPanel[open],
+    #keysPanel[open] {
+        z-index: 25;
+        max-height: 35dvh;
+        overflow-y: auto;
+        box-shadow: 0 -4px 20px #0006;
+    }
+
+    #keys {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+    summary {
+        font-size: 13px;
+    }
+
+    #touch:not([hidden]) {
+        display: block;
+        position: absolute;
+        top: var(--top-height);
+        left: 0;
+        width: 100%;
+        height: var(--game-height);
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    #toast {
+        top: calc(var(--top-height) + 8px);
+        left: 8px;
+        max-width: calc(100% - 112px);
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .overlay {
+        padding: 10px;
+    }
+
+    .overlay article {
+        padding: 18px 15px;
+        border-radius: 16px;
+        font-size: 14px;
+    }
+
+    .overlay h1 {
+        font-size: 28px;
+    }
+
+    #intro h3 {
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    #intro .gas-constant {
+        font-size: 18px;
+    }
+
+    #intro .instructions {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .characters {
+        gap: 12px;
+    }
+
+    .characters button {
+        width: 125px;
+        padding: 8px;
+    }
+
+    .characters img {
+        width: 100px;
+        height: 120px;
+    }
+
+    .item-actions {
+        gap: 10px;
+    }
+
+    .item-actions button {
+        min-width: 105px;
+        padding: 12px;
+        font-size: 16px;
+    }
+}
+
+/* MOBILE — LANDSCAPE */
+
+@media (pointer: coarse) and
+       (orientation: landscape) and
+       (max-height: 600px) {
+
+    body {
+        --top-height: 55px;
+        --bottom-height: 50px;
+    }
+
+    #hudHeader {
+        right: auto;
+        width: 175px;
+        height: 55px;
+    }
+
+    #stats {
+        top: 3px;
+        left: 185px;
+        right: 8px;
+        height: 49px;
+    }
+
+    #constantPanel {
+        display: none;
+    }
+
+    #equationPanel {
+        width: 48%;
+        height: 50px;
+        right: auto;
+    }
+
+    #equationPanel h3 {
+        display: none;
+    }
+
+    #extraPanel {
+        left: auto;
+        right: 5px;
+        bottom: 5px;
+        width: 24%;
+    }
+
+    #keysPanel {
+        left: auto;
+        right: 26%;
+        bottom: 5px;
+        width: 24%;
+    }
+
+    #joystick {
+        width: 95px;
+        height: 95px;
+        bottom: 10px;
+    }
+
+    #touchAction {
+        bottom: 15px;
+    }
+
+    #mapPanel {
+        width: 75px;
+    }
+}
