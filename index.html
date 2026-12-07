@@ -5,21 +5,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gas Lab Escape</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+
 <main id="stage"></main>
 
 <aside id="hud" hidden>
-<h2>GAS LAB / 02</h2>
+<h2>GAS LAB / 03</h2>
 <div id="stats"></div>
+
 <h3>משוואת הגזים</h3>
 <div id="eq" dir="ltr"></div>
-<small dir="ltr">R = 0.082 L·atm/(mol·K)</small>
+
+<div class="gas-constant" dir="ltr">
+R = 0.082
+<span class="fraction">
+<span>L · atm</span>
+<span>mol · K</span>
+</span>
+</div>
+
 <h3>נתונים נוספים</h3>
 <div id="extra">—</div>
+
 <h3>מפתחות המרה</h3>
 <div id="keys">—</div>
+
 <canvas id="map" width="220" height="180"></canvas>
 <p id="hint"></p>
 <button id="pause">השהיה</button>
@@ -31,9 +43,38 @@
 <article>
 <small>CHEMISTRY • MISSION 01</small>
 <h1>הבריחה ממעבדת הגזים</h1>
-<p>אספו ארבעה פרמטרים ביחידות המתאימות לקבוע הגזים. חפשו מפתחות המרה לפני איסוף יחידות חלופיות. הימנעו מאלומות האור של המולקולות וחזרו לדלת היציאה.</p>
-<p>חצים / WASD לתנועה · Shift לריצה · גרירת עכבר לסיבוב מצלמה · לחיצה על מפתח קרוב או E</p>
 
+<p>משימתכם היא לאסוף את ארבעת הפרמטרים הדרושים למשוואת הגזים האידיאליים ולברוח מהמעבדה.</p>
+
+<div class="gas-constant" dir="ltr">
+R = 0.082
+<span class="fraction">
+<span>L · atm</span>
+<span>mol · K</span>
+</span>
+</div>
+
+<p><strong>צברו כמה שיותר נקודות בזמן הקצר ביותר!</strong></p>
+
+<p>
+התקרבו לחפצים ולחצו E כדי לגלות מה הם מכילים.
+בחרו אם לאסוף אותם.
+ניתן לאסוף פרמטרים ביחידות חלופיות אם אספתם קודם את מפתחות ההמרה המתאימים.
+איסוף יחידה שאינה מתאימה יגרור הפחתת נקודות.
+</p>
+
+<p>היזהרו מאלומות האור של המולקולות. לאחר שלוש פסילות המשחק מסתיים.</p>
+
+<div class="controls">
+חצים / WASD – תנועה<br>
+Shift – ריצה<br>
+E – בדיקת חפץ או מפתח<br>
+גרירת עכבר – סיבוב מצלמה
+</div>
+
+<h3>בחרו את הדמות שלכם</h3>
+
+<div class="characters">
 <button data-character="0">
 <img src="assets/male.png" alt="">
 חוקר
@@ -43,6 +84,7 @@
 <img src="assets/female.png" alt="">
 חוקרת
 </button>
+</div>
 
 <p id="load">טוען מנוע תלת־ממד…</p>
 </article>
@@ -63,6 +105,18 @@
 </article>
 </section>
 
+<section id="itemModal" class="overlay" hidden>
+<article>
+<small>פריט שהתגלה</small>
+<div id="itemText" dir="ltr"></div>
+<p>האם תרצו לאסוף את הפריט?</p>
+<div class="item-actions">
+<button id="itemAccept">לאסוף</button>
+<button id="itemReject">לא לאסוף</button>
+</div>
+</article>
+</section>
+
 <div id="touch">
 <button data-key="ArrowUp">▲</button>
 <div>
@@ -70,8 +124,9 @@
 <button data-key="ArrowDown">▼</button>
 <button data-key="ArrowRight">▶</button>
 </div>
+<button id="touchAction">E</button>
 </div>
 
-<script type="module" src="main.js?v=2"></script>
+<script type="module" src="main.js?v=3"></script>
 </body>
 </html>
