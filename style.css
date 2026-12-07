@@ -214,6 +214,6 @@ button:hover {
 #intro article {
     background:
         linear-gradient(#10283be8, #10283bf5),
-        url(assets/lab.webp) center/cover;
+        url(assets/lab.png) center/cover;
 }
 
