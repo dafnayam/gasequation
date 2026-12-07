@@ -104,8 +104,7 @@ function label(text,w=3){
 function collectible(text,shape){
  const g=new T.Group();
  g.add(picture(shape,1.65,1.65));
- const tag=label(text,2.8);
- tag.position.y=-1;g.add(tag);return g;
+ return g;
 }
 
 for(const [x,z] of [[5,5],[13,5],[21,5],[5,13],[13,13],[21,13],[5,21],[13,21],[21,21]]){
@@ -162,7 +161,11 @@ const defs=[
  ['key','°C + 273','temp'],
  ['key','M(O₂) = 32 g/mol','mass'],
  ['key','kg × 1000','kg'],
- ['key','N ÷ Nₐ','particles']
+ ['key','N ÷ Nₐ','particles'],
+ ['T','80.6 °F','invalid'],
+ ['m','32000 mg','invalid'],
+ ['P','1.01325 bar','invalid'],
+ ['V','24600000 µL','invalid']
 ];
 
 const locations=[
@@ -170,7 +173,8 @@ const locations=[
  [3,5],[11,3],[19,11],[5,19],
  [19,5],[11,21],[21,13],[2,5],
  [5,11],[11,5],[19,3],[3,13],
- [13,19],[21,19]
+ [13,19],[21,19],
+ [6,6],[14,6],[6,14],[14,22]
 ];
 
 const shapes=['potion1','potion2','crystal','orb'];
@@ -380,7 +384,7 @@ function tick(now){
  -Number(pressed.has('ArrowUp')||pressed.has('w'));
  if(x||z){
  let a=Math.atan2(x,z)+yaw;
- let sp=pressed.has('Shift')?6:4.2;
+ let sp=pressed.has('Shift')?8.5:4.2;
  move(player,Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
  player.rotation.y=a;
  limbs.forEach((l,i)=>l.rotation.x=Math.sin(time*12+i*Math.PI)*.4);
@@ -388,8 +392,6 @@ function tick(now){
 
  for(const it of items)if(it.alive){
  it.o.position.y=1.6+Math.sin(time*2+it.x)*.15;
- if(it.d[0]!=='key'&&Math.hypot(p.x-it.x,p.z-it.z)<1.25)
- collect(it);
  }
 
  for(const a of guards){
@@ -554,3 +556,160 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 });
 
 requestAnimationFrame(tick);
+
+// VERSION 3 — ITEM INTERACTION
+
+let selectedItem = null;
+
+function itemDescription(it){
+ const [v,t,k] = it.d;
+
+ let symbol = v;
+
+ if(k === 'mass' || k === 'kg+mass'){
+  symbol = 'm';
+ }
+
+ if(k === 'particles'){
+  symbol = 'N';
+ }
+
+ return symbol + ' = ' + t;
+}
+
+function showItem(it){
+ if(!running || paused || modal || !it.alive) return;
+
+ selectedItem = it;
+ modal = true;
+ pressed.clear();
+
+ $('itemText').textContent = itemDescription(it);
+ $('itemModal').hidden = false;
+}
+
+function relocateItem(it){
+ const candidates = [];
+
+ for(let z=1; z<N-1; z++){
+  for(let x=1; x<N-1; x++){
+
+   if(!open(x,z)) continue;
+
+   const px = pos(x);
+   const pz = pos(z);
+
+   if(safe(px,pz)) continue;
+
+   if(Math.hypot(px-it.x,pz-it.z)<15)
+    continue;
+
+   if(Math.hypot(
+    px-player.position.x,
+    pz-player.position.z
+   )<12) continue;
+
+   if(Math.hypot(
+    px-pos(22),
+    pz-pos(22)
+   )<4) continue;
+
+   if(items.some(other =>
+    other!==it &&
+    other.alive &&
+    Math.hypot(other.x-px,other.z-pz)<3
+   )) continue;
+
+   candidates.push([px,pz]);
+  }
+ }
+
+ if(candidates.length){
+  const [x,z] = candidates[
+   Math.floor(Math.random()*candidates.length)
+  ];
+
+  it.x=x;
+  it.z=z;
+  it.o.position.set(x,1.65,z);
+ }
+}
+
+function closeItem(){
+ $('itemModal').hidden=true;
+ selectedItem=null;
+ pressed.clear();
+ modal=false;
+ hud();
+}
+
+$('itemAccept').onclick=()=>{
+ if(selectedItem) collect(selectedItem);
+ closeItem();
+};
+
+$('itemReject').onclick=()=>{
+ if(selectedItem) relocateItem(selectedItem);
+ closeItem();
+};
+
+function interactV3(){
+ if(!running || paused || modal) return;
+
+ const p=player.position;
+
+ const candidates=items.filter(it=>{
+  if(!it.alive) return false;
+
+  const dx=it.x-p.x;
+  const dz=it.z-p.z;
+  const d=Math.hypot(dx,dz);
+
+  if(d>3) return false;
+
+  return ray(
+   p.x,p.z,Math.atan2(dx,dz),d
+  )>=d;
+ });
+
+ candidates.sort((a,b)=>
+  Math.hypot(a.x-p.x,a.z-p.z)-
+  Math.hypot(b.x-p.x,b.z-p.z)
+ );
+
+ const it=candidates[0];
+
+ if(!it){
+  toast('התקרבו לחפץ כדי לבדוק אותו');
+  return;
+ }
+
+ if(it.d[0]==='key'){
+  showKey(it.d[2],it);
+ }else{
+  showItem(it);
+ }
+}
+
+addEventListener('keydown',e=>{
+ if(e.code==='KeyE'){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  if(!e.repeat) interactV3();
+ }
+
+ if(e.code==='ShiftLeft' ||
+    e.code==='ShiftRight'){
+  pressed.add('Shift');
+ }
+},true);
+
+addEventListener('keyup',e=>{
+ if(e.code==='ShiftLeft' ||
+    e.code==='ShiftRight'){
+  pressed.delete('Shift');
+ }
+},true);
+
+$('touchAction').onclick=interactV3;
