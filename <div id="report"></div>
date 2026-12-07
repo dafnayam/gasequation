@@ -6,7 +6,7 @@
 <meta name="viewport"
 content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Gas Lab Escape V4</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=4.1">
 </head>
 
 <body>
@@ -145,6 +145,34 @@ Q – דחייה |
 ג'ויסטיק עד הקצה – ריצה |
 E – בדיקה |
 גרירת אצבע על המעבדה – מצלמה
+</div>
+
+<div id="namePanel">
+
+  <label for="playerName">
+    בחרו כינוי לטבלת האלופים
+  </label>
+
+  <input
+    id="playerName"
+    type="text"
+    maxlength="24"
+    placeholder="הכינוי שלכם"
+    autocomplete="off"
+  >
+
+  <small>
+    אין צורך להזין שם אמיתי
+  </small>
+
+  <p id="nameError" hidden>
+    יש להזין כינוי תקין לפני תחילת המשחק
+  </p>
+
+  <button id="openLeaderboard">
+    🏆 היכל האלופים
+  </button>
+
 </div>
 
 <h3>בחרו דמות והתחילו!</h3>
@@ -292,6 +320,14 @@ E – בדיקת פריט<br>
 
 <div id="report"></div>
 
+<div id="saveStatus" role="status"></div>
+
+<div id="personalRank" hidden></div>
+
+<button id="endLeaderboard">
+  🏆 לטבלת האלופים
+</button>
+
 <button onclick="location.reload()">
 משחק חוזר
 </button>
@@ -314,7 +350,61 @@ aria-label="בדיקת פריט">E</button>
 
 </div>
 
-<script type="module" src="main.js?v=4"></script>
+
+<section id="leaderboardModal" class="overlay" hidden>
+
+  <article class="leaderboard-card">
+
+    <div class="trophy">🏆</div>
+
+    <small>GAS LAB ESCAPE • TOP 10</small>
+
+    <h1>היכל האלופים</h1>
+
+    <p>עשרת השחקנים המובילים</p>
+
+    <div id="leaderboardStatus" role="status">
+      טוען תוצאות…
+    </div>
+
+    <div class="leaderboard-scroll">
+
+      <table id="leaderboardTable" hidden>
+
+        <thead>
+          <tr>
+            <th>דירוג</th>
+            <th>כינוי</th>
+            <th>ניקוד</th>
+            <th>פרמטרים</th>
+            <th>זמן</th>
+            <th>יציאה</th>
+          </tr>
+        </thead>
+
+        <tbody id="leaderboardBody">
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div id="leaderboardPersonal" hidden></div>
+
+    <button id="refreshLeaderboard">
+      רענון תוצאות
+    </button>
+
+    <button id="closeLeaderboard">
+      חזרה
+    </button>
+
+  </article>
+
+</section>
+
+<script type="module" src="main.js?v=4.1"></script>
+
 
 </body>
 </html>
