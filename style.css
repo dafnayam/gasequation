@@ -217,3 +217,123 @@ button:hover {
         url(assets/lab.png) center/cover;
 }
 
+/* VERSION 3 */
+
+.gas-constant {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 12px;
+    margin: 12px 0;
+    background: #071827;
+    border-radius: 12px;
+    color: #eafaff;
+}
+
+.fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.4;
+}
+
+.fraction span:first-child {
+    border-bottom: 2px solid currentColor;
+    padding: 0 7px 3px;
+}
+
+.fraction span:last-child {
+    padding: 3px 7px 0;
+}
+
+#intro article {
+    max-width: 800px;
+    max-height: 94vh;
+    overflow-y: auto;
+    padding: 20px 30px;
+    background: linear-gradient(
+        #10283bf0,
+        #10283bf5
+    ), url(assets/lab.jpg) center/cover;
+}
+
+#intro h1 {
+    margin: 12px 0;
+}
+
+#intro p {
+    margin: 10px 0;
+}
+
+.controls {
+    font-size: 14px;
+    color: #a9dce7;
+    line-height: 1.5;
+}
+
+.characters {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+#intro .characters button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 155px;
+    background: #164b6040;
+    padding: 12px;
+}
+
+#intro .characters img {
+    display: block;
+    width: 125px;
+    height: 180px;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+    margin: 0 auto 10px;
+}
+
+#itemModal article {
+    width: min(90vw, 600px);
+}
+
+#itemText {
+    font-size: clamp(30px, 7vw, 58px);
+    font-weight: bold;
+    color: #ffffff;
+    padding: 30px 10px;
+    overflow-wrap: anywhere;
+}
+
+.item-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+#itemAccept,
+#itemReject {
+    min-width: 120px;
+    background: #164b60;
+    border-color: #70dce7;
+    font-size: 19px;
+}
+
+#itemAccept:hover,
+#itemReject:hover {
+    background: #226d83;
+}
+
+#hud .gas-constant {
+    font-size: 15px;
+}
+
