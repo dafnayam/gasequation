@@ -713,3 +713,154 @@ addEventListener('keyup',e=>{
 },true);
 
 $('touchAction').onclick=interactV3;
+
+// VERSION 3.1
+
+// Key collection interface
+
+const originalShowKey = showKey;
+
+showKey = function(k,it){
+ if(!running || modal) return;
+
+ originalShowKey(k,it);
+
+ $('keyQuestion').hidden = !it;
+ $('keyReject').hidden = !it;
+
+ $('keyConfirm').textContent =
+  it ? 'לאסוף' : 'חזרה למשחק';
+};
+
+// Prevent accidental collection by clicking the image
+
+$('keyImage').onclick = null;
+
+// Reject a conversion key
+
+$('keyReject').onclick = ()=>{
+ if(pending){
+  relocateItem(pending);
+ }
+
+ pending = null;
+ modal = false;
+ pressed.clear();
+
+ $('keyModal').hidden = true;
+ hud();
+};
+
+// Check that an item is in an accessible location
+
+function accessibleItemPosition(x,z){
+
+ if(!open(cell(x),cell(z))) return false;
+
+ for(const dx of [-0.7,0,0.7]){
+  for(const dz of [-0.7,0,0.7]){
+   if(!open(cell(x+dx),cell(z+dz))){
+    return false;
+   }
+  }
+ }
+
+ if(safe(x,z)) return false;
+
+ return path(pos(2),pos(2),x,z).length > 0;
+}
+
+// Correct inaccessible starting positions
+
+for(const it of items){
+ if(!accessibleItemPosition(it.x,it.z)){
+
+  const candidates = [];
+
+  for(let z=1;z<N-1;z++){
+   for(let x=1;x<N-1;x++){
+
+    const px=pos(x);
+    const pz=pos(z);
+
+    if(!accessibleItemPosition(px,pz))
+     continue;
+
+    if(Math.hypot(
+     px-pos(22),pz-pos(22)
+    )<4) continue;
+
+    if(items.some(other =>
+     other!==it &&
+     other.alive &&
+     Math.hypot(
+      other.x-px,other.z-pz
+     )<3
+    )) continue;
+
+    candidates.push([px,pz]);
+   }
+  }
+
+  if(candidates.length){
+   const [x,z]=candidates[
+    Math.floor(Math.random()*candidates.length)
+   ];
+
+   it.x=x;
+   it.z=z;
+   it.o.position.set(x,1.65,z);
+  }
+ }
+}
+
+// Relocate rejected items to accessible positions
+
+relocateItem = function(it){
+
+ const candidates=[];
+
+ for(let z=1;z<N-1;z++){
+  for(let x=1;x<N-1;x++){
+
+   const px=pos(x);
+   const pz=pos(z);
+
+   if(!accessibleItemPosition(px,pz))
+    continue;
+
+   if(Math.hypot(
+    px-it.x,pz-it.z
+   )<15) continue;
+
+   if(Math.hypot(
+    px-player.position.x,
+    pz-player.position.z
+   )<12) continue;
+
+   if(Math.hypot(
+    px-pos(22),pz-pos(22)
+   )<4) continue;
+
+   if(items.some(other =>
+    other!==it &&
+    other.alive &&
+    Math.hypot(
+     other.x-px,other.z-pz
+    )<3
+   )) continue;
+
+   candidates.push([px,pz]);
+  }
+ }
+
+ if(candidates.length){
+  const [x,z]=candidates[
+   Math.floor(Math.random()*candidates.length)
+  ];
+
+  it.x=x;
+  it.z=z;
+  it.o.position.set(x,1.65,z);
+ }
+};
