@@ -3,135 +3,318 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gas Lab Escape</title>
-<link rel="stylesheet" href="style.css?v=3">
+<meta name="viewport"
+content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gas Lab Escape V4</title>
+<link rel="stylesheet" href="style.css?v=4">
 </head>
+
 <body>
 
 <main id="stage"></main>
 
 <aside id="hud" hidden>
-<h2>GAS LAB / 03</h2>
-<div id="stats"></div>
 
-<h3>משוואת הגזים</h3>
-<div id="eq" dir="ltr"></div>
+<div id="hudHeader">
+<h2>GAS LAB / 04</h2>
+<div class="header-actions">
+<button id="help" aria-label="הנחיות">?</button>
+<button id="pause" aria-label="השהיה">Ⅱ</button>
+</div>
+</div>
 
+<div id="stats">
+<div class="stat">
+<span>ניקוד</span>
+<strong id="scoreValue">0</strong>
+</div>
+<div class="stat">
+<span>זמן נותר</span>
+<strong id="timerValue" dir="ltr">04:00</strong>
+</div>
+<div class="stat">
+<span>חיים</span>
+<strong id="livesValue">♥♥♥</strong>
+</div>
+</div>
+
+<div id="constantPanel">
 <div class="gas-constant" dir="ltr">
-R = 0.082
+<span>R = 0.082</span>
 <span class="fraction">
 <span>L · atm</span>
 <span>mol · K</span>
 </span>
 </div>
+</div>
 
-<h3>נתונים נוספים</h3>
-<div id="extra">—</div>
+<div id="equationPanel">
+<h3>משוואת הגזים</h3>
+<div id="eq" dir="ltr">
+<span id="eqP">P □</span>
+<span>×</span>
+<span id="eqV">V □</span>
+<span>=</span>
+<span id="eqN">n □</span>
+<span>× R ×</span>
+<span id="eqT">T □</span>
+</div>
+</div>
 
-<h3>מפתחות המרה</h3>
+<details id="extraPanel" open>
+<summary>נתונים נוספים</summary>
+<div id="extra" dir="ltr">—</div>
+</details>
+
+<details id="keysPanel" open>
+<summary>
+מפתחות המרה
+<span id="keyCount">(0/7)</span>
+</summary>
 <div id="keys">—</div>
+</details>
 
-<canvas id="map" width="220" height="180"></canvas>
-<p id="hint"></p>
-<button id="pause">השהיה</button>
+<div id="mapPanel">
+<canvas id="map" width="250" height="250"></canvas>
+</div>
+
 </aside>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <section id="intro" class="overlay">
 <article>
-<small>CHEMISTRY • MISSION 01</small>
+
+<small>CHEMISTRY • MISSION 04</small>
+
 <h1>הבריחה ממעבדת הגזים</h1>
 
-<p>משימתכם היא לאסוף את ארבעת הפרמטרים הדרושים למשוואת הגזים האידיאליים ולברוח מהמעבדה.</p>
+<h3>המשימה (4 דקות)</h3>
+
+<p>אספו כמה שיותר פרמטרים מתאימים ל־</p>
 
 <div class="gas-constant" dir="ltr">
-R = 0.082
+<span>R = 0.082</span>
 <span class="fraction">
 <span>L · atm</span>
 <span>mol · K</span>
 </span>
 </div>
 
-<p><strong>צברו כמה שיותר נקודות בזמן הקצר ביותר!</strong></p>
-
 <p>
-התקרבו לחפצים ולחצו E כדי לגלות מה הם מכילים.
-בחרו אם לאסוף אותם.
-ניתן לאסוף פרמטרים ביחידות חלופיות אם אספתם קודם את מפתחות ההמרה המתאימים.
-איסוף יחידה שאינה מתאימה יגרור הפחתת נקודות.
+והגיעו לדלת היציאה עם מקסימום נקודות
+ועם כל הפרמטרים הדרושים!
 </p>
 
-<p>היזהרו מאלומות האור של המולקולות. לאחר שלוש פסילות המשחק מסתיים.</p>
+<ul class="instructions">
+<li>
+לחצו <b>E</b> ליד חפצים כדי לבדוק את תוכנם.
+<span class="desktop-only">
+בחרתם לאסוף? לחצו E פעם נוספת.
+לא לאסוף? לחצו Q.
+</span>
+<span class="mobile-only">
+בחרו לאסוף או לא לאסוף באמצעות הכפתורים.
+</span>
+</li>
 
-<div class="controls">
-חצים / WASD – תנועה<br>
-Shift – ריצה<br>
-E – בדיקת חפץ או מפתח<br>
-גרירת עכבר – סיבוב מצלמה
+<li>
+יחידה חלופית? אספו קודם את
+<b>מפתח ההמרה</b> המתאים.
+איסוף יחידה שגויה מוריד נקודות!
+</li>
+
+<li>
+היזהרו מאלומות האור של המולקולות
+(3 פסילות = סיום משחק).
+</li>
+</ul>
+
+<div class="controls desktop-only">
+<b>שליטה:</b><br>
+חצים / WASD – תנועה |
+Shift – ריצה |
+E – בדיקה ואיסוף |
+Q – דחייה |
+גרירת עכבר – מצלמה
 </div>
 
-<h3>בחרו את הדמות שלכם</h3>
+<div class="controls mobile-only">
+<b>שליטה:</b><br>
+ג'ויסטיק – תנועה |
+ג'ויסטיק עד הקצה – ריצה |
+E – בדיקה |
+גרירת אצבע על המעבדה – מצלמה
+</div>
+
+<h3>בחרו דמות והתחילו!</h3>
 
 <div class="characters">
-<button data-character="0">
-<img src="assets/male.png" alt="">
-חוקר
+<button data-character="0" disabled>
+<img src="assets/male.png" alt="חוקר">
+<span>חוקר</span>
 </button>
 
-<button data-character="1">
-<img src="assets/female.png" alt="">
-חוקרת
+<button data-character="1" disabled>
+<img src="assets/female.png" alt="חוקרת">
+<span>חוקרת</span>
 </button>
 </div>
 
 <p id="load">טוען מנוע תלת־ממד…</p>
-</article>
-</section>
 
-<section id="end" class="overlay" hidden>
-<article>
-<h1 id="result"></h1>
-<div id="report"></div>
-<button onclick="location.reload()">משחק חוזר</button>
-</article>
-</section>
-
-<section id="keyModal" class="overlay" hidden>
-<article>
-<small>מפתח המרה שהתגלה</small>
-<img id="keyImage" alt="נוסחת המרה">
-<p id="keyQuestion">האם תרצו לאסוף את המפתח?</p>
-<div class="item-actions">
-<button id="keyConfirm">לאסוף</button>
-<button id="keyReject">לא לאסוף</button>
-</div>
 </article>
 </section>
 
 <section id="itemModal" class="overlay" hidden>
 <article>
+
 <small>פריט שהתגלה</small>
+
 <div id="itemText" dir="ltr"></div>
+
 <p>האם תרצו לאסוף את הפריט?</p>
+
 <div class="item-actions">
-<button id="itemAccept">לאסוף</button>
-<button id="itemReject">לא לאסוף</button>
+
+<button id="itemAccept">
+לאסוף
+<small class="desktop-only">E</small>
+</button>
+
+<button id="itemReject">
+לא לאסוף
+<small class="desktop-only">Q</small>
+</button>
+
 </div>
+
 </article>
 </section>
 
-<div id="touch">
-<button data-key="ArrowUp">▲</button>
-<div>
-<button data-key="ArrowLeft">◀</button>
-<button data-key="ArrowDown">▼</button>
-<button data-key="ArrowRight">▶</button>
-</div>
-<button id="touchAction">E</button>
+<section id="keyModal" class="overlay" hidden>
+<article>
+
+<small>מפתח המרה</small>
+
+<img id="keyImage" alt="נוסחת המרה">
+
+<p id="keyQuestion">
+האם תרצו לאסוף את המפתח?
+</p>
+
+<div class="item-actions">
+
+<button id="keyConfirm">
+לאסוף
+<small class="desktop-only">E</small>
+</button>
+
+<button id="keyReject">
+לא לאסוף
+<small class="desktop-only">Q</small>
+</button>
+
 </div>
 
-<script type="module" src="main.js?v=3.1"></script>
+</article>
+</section>
+
+<section id="helpModal" class="overlay" hidden>
+<article>
+
+<h2>הוראות המשחק</h2>
+
+<p>
+לרשותכם ארבע דקות לאיסוף פרמטרים
+ומפתחות המרה.
+</p>
+
+<p>
+כדי לפתוח את דלת היציאה עליכם למצוא
+את ארבעת הפרמטרים ביחידות המתאימות.
+</p>
+
+<div class="gas-constant" dir="ltr">
+<span>R = 0.082</span>
+<span class="fraction">
+<span>L · atm</span>
+<span>mol · K</span>
+</span>
+</div>
+
+<div class="score-guide">
+<div>פרמטר מתאים חדש <b>+100</b></div>
+<div>פרמטר מתאים נוסף <b>+50</b></div>
+<div>מפתח המרה <b>+25</b></div>
+<div>יחידה לא מתאימה <b>−50</b></div>
+<div>דחיית פריט <b>0</b></div>
+<div>יציאה מוצלחת <b>+200</b></div>
+</div>
+
+<p class="desktop-only">
+חצים / WASD – תנועה<br>
+Shift – ריצה<br>
+E – בדיקה ואיסוף<br>
+Q – דחייה<br>
+גרירת עכבר – סיבוב מצלמה
+</p>
+
+<p class="mobile-only">
+ג'ויסטיק – תנועה<br>
+דחיפה עד הקצה – ריצה<br>
+E – בדיקת פריט<br>
+גרירת אצבע – סיבוב מצלמה
+</p>
+
+<p>
+התחמקו מאלומות האור.
+לאחר שלוש פסילות המשחק מסתיים.
+</p>
+
+<button id="helpClose">חזרה למשחק</button>
+
+</article>
+</section>
+
+<section id="pauseModal" class="overlay" hidden>
+<article>
+<h1>המשחק מושהה</h1>
+<button id="resume">המשך משחק</button>
+</article>
+</section>
+
+<section id="end" class="overlay" hidden>
+<article>
+
+<small>MISSION REPORT</small>
+<h1 id="result"></h1>
+
+<div id="report"></div>
+
+<button onclick="location.reload()">
+משחק חוזר
+</button>
+
+</article>
+</section>
+
+<div id="touch" hidden>
+
+<div id="joystick"
+aria-label="ג'ויסטיק תנועה">
+
+<div id="joystickRing"></div>
+<div id="joystickKnob"></div>
+
+</div>
+
+<button id="touchAction"
+aria-label="בדיקת פריט">E</button>
+
+</div>
+
+<script type="module" src="main.js?v=4"></script>
+
 </body>
 </html>
