@@ -2062,3 +2062,443 @@ $('load').textContent =
  'המעבדה מוכנה!';
 
 requestAnimationFrame(tick);
+
+
+
+/* =========================================
+   VERSION 4.1 - ONLINE LEADERBOARD
+   ========================================= */
+
+const LEADERBOARD_URL =
+  'https://script.google.com/macros/s/AKfycbwV4QtmGvtCOKZAVDmoPlcSg7LrYuEOySo5fyPwVG022hI4eesovRvWnQ3694gkWPAY/exec';
+
+let playerNickname = '';
+let correctCount = 0;
+let incorrectCount = 0;
+let savePromise = null;
+let leaderboardRequest = 0;
+
+
+/* Player name */
+
+function normalizePlayerName(value) {
+  return String(value || '')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function validPlayerName(name) {
+  return name.length > 0 &&
+         name.length <= 24 &&
+         !/^[=+\-@]/.test(name);
+}
+
+try {
+  $('playerName').value =
+    localStorage.getItem('gasLabPlayerName') || '';
+} catch (error) {
+  // The game can continue without local storage.
+}
+
+$('playerName').addEventListener('input', () => {
+  $('nameError').hidden = true;
+});
+
+
+/* Require a name before starting */
+
+document.querySelectorAll('[data-character]')
+  .forEach(button => {
+
+    const originalStart = button.onclick;
+
+    button.onclick = function(event) {
+
+      if (running) return;
+
+      const name = normalizePlayerName(
+        $('playerName').value
+      );
+
+      if (!validPlayerName(name)) {
+        $('nameError').hidden = false;
+        $('playerName').focus();
+        return;
+      }
+
+      $('nameError').hidden = true;
+
+      playerNickname = name;
+      correctCount = 0;
+      incorrectCount = 0;
+      savePromise = null;
+
+      $('personalRank').hidden = true;
+      $('saveStatus').textContent = '';
+
+      try {
+        localStorage.setItem(
+          'gasLabPlayerName',
+          playerNickname
+        );
+      } catch (error) {
+        // Continue without saving the name locally.
+      }
+
+      originalStart.call(button, event);
+    };
+  });
+
+
+/* Count correct and incorrect answers */
+
+const originalCollect = collect;
+
+collect = function(it) {
+
+  if (!it || !it.alive) return;
+
+  const previousScore = score;
+
+  originalCollect(it);
+
+  if (it.d[0] !== 'key') {
+
+    if (score > previousScore) {
+      correctCount++;
+    }
+
+    if (score < previousScore) {
+      incorrectCount++;
+    }
+  }
+};
+
+
+/* Format game time */
+
+function leaderboardTime(seconds) {
+
+  const total = Math.max(
+    0,
+    Math.ceil(Number(seconds) || 0)
+  );
+
+  const minutes = Math.floor(total / 60);
+  const remainder = total % 60;
+
+  return String(minutes).padStart(2, '0') +
+    ':' +
+    String(remainder).padStart(2, '0');
+}
+
+
+/* Save game results */
+
+async function submitGameResult(reason) {
+
+  $('saveStatus').textContent =
+    'שומר תוצאה בטבלת האלופים…';
+
+  $('personalRank').hidden = true;
+
+  const result = {
+
+    name: playerNickname,
+    score: score,
+
+    time: Math.max(
+      0,
+      Math.min(240, time)
+    ),
+
+    P: Boolean(found.P),
+    V: Boolean(found.V),
+    n: Boolean(found.n),
+    T: Boolean(found.T),
+
+    keys: keys.size,
+
+    correct: correctCount,
+    incorrect: incorrectCount,
+
+    lives: lives,
+
+    escaped: reason === 'win'
+  };
+
+  try {
+
+    const response = await fetch(
+      LEADERBOARD_URL,
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type':
+            'text/plain;charset=UTF-8'
+        },
+
+        body: JSON.stringify(result),
+
+        redirect: 'follow'
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('HTTP error');
+    }
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error(
+        data.error || 'Saving failed'
+      );
+    }
+
+    $('saveStatus').textContent =
+      '✓ התוצאה נשמרה בהצלחה!';
+
+    if (data.rank > 0) {
+
+      $('personalRank').textContent =
+        '🏆 הדירוג שלך: מקום ' +
+        data.rank +
+        ' — לפי התוצאה הטובה ביותר שלך';
+
+      $('personalRank').hidden = false;
+    }
+
+  } catch (error) {
+
+    console.error(
+      'Leaderboard save error:',
+      error
+    );
+
+    $('saveStatus').textContent =
+      'לא ניתן לאשר את שמירת התוצאה. ' +
+      'אפשר לבדוק בהיכל האלופים אם היא נקלטה.';
+  }
+}
+
+
+/* Automatically save when the game ends */
+
+const originalFinish = finish;
+
+finish = function(reason) {
+
+  if (!running) return;
+
+  originalFinish(reason);
+
+  savePromise = submitGameResult(reason);
+};
+
+
+/* Display leaderboard */
+
+function renderLeaderboard(players) {
+
+  const body = $('leaderboardBody');
+
+  body.replaceChildren();
+
+  const currentName = normalizePlayerName(
+    playerNickname || $('playerName').value
+  ).toLowerCase();
+
+  const topTen = players.slice(0, 10);
+
+  const medals = ['🥇', '🥈', '🥉'];
+
+  topTen.forEach((entry, index) => {
+
+    const row = document.createElement('tr');
+
+    const isMe =
+      currentName !== '' &&
+      normalizePlayerName(entry.name)
+        .toLowerCase() === currentName;
+
+    if (isMe) {
+      row.classList.add('my-row');
+    }
+
+    const rankText = index < 3
+      ? medals[index] + ' ' + entry.rank
+      : String(entry.rank);
+
+    const values = [
+
+      rankText,
+
+      entry.name,
+
+      entry.score,
+
+      entry.parameters + '/4',
+
+      leaderboardTime(entry.time),
+
+      entry.escaped ? '✓' : '✗'
+    ];
+
+    values.forEach((value, column) => {
+
+      const cell = document.createElement('td');
+
+      cell.textContent = String(value);
+
+      if (column !== 1) {
+        cell.dir = 'ltr';
+      }
+
+      if (column === 5) {
+
+        cell.style.color = entry.escaped
+          ? '#8cdbac'
+          : '#ff8995';
+      }
+
+      row.appendChild(cell);
+    });
+
+    body.appendChild(row);
+  });
+
+  $('leaderboardTable').hidden =
+    topTen.length === 0;
+
+  $('leaderboardStatus').textContent =
+    topTen.length === 0
+      ? 'עדיין אין תוצאות. מי יהיה האלוף הראשון?'
+      : '';
+
+  const personalResult = currentName
+    ? players.find(entry =>
+        normalizePlayerName(entry.name)
+          .toLowerCase() === currentName
+      )
+    : null;
+
+  $('leaderboardPersonal').hidden =
+    !personalResult;
+
+  if (personalResult) {
+
+    $('leaderboardPersonal').textContent =
+      '🏆 הדירוג שלך: מקום ' +
+      personalResult.rank +
+      ' | שיא אישי: ' +
+      personalResult.score +
+      ' נקודות';
+  }
+}
+
+
+/* Load results from Google Sheets */
+
+async function loadLeaderboard() {
+
+  const request = ++leaderboardRequest;
+
+  $('leaderboardStatus').textContent =
+    'טוען תוצאות…';
+
+  $('leaderboardTable').hidden = true;
+  $('leaderboardPersonal').hidden = true;
+  $('refreshLeaderboard').disabled = true;
+
+  try {
+
+    if (savePromise) {
+      await savePromise;
+    }
+
+    const response = await fetch(
+      LEADERBOARD_URL + '?t=' + Date.now(),
+      {
+        cache: 'no-store',
+        redirect: 'follow'
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('HTTP error');
+    }
+
+    const data = await response.json();
+
+    if (!data.success ||
+        !Array.isArray(data.leaderboard)) {
+
+      throw new Error(
+        'Unable to load leaderboard'
+      );
+    }
+
+    if (request !== leaderboardRequest) {
+      return;
+    }
+
+    renderLeaderboard(data.leaderboard);
+
+  } catch (error) {
+
+    if (request !== leaderboardRequest) {
+      return;
+    }
+
+    console.error(
+      'Leaderboard loading error:',
+      error
+    );
+
+    $('leaderboardStatus').textContent =
+      'לא ניתן לטעון את התוצאות כרגע. ' +
+      'נסו לרענן את הטבלה.';
+
+  } finally {
+
+    if (request === leaderboardRequest) {
+      $('refreshLeaderboard').disabled = false;
+    }
+  }
+}
+
+
+/* Leaderboard buttons */
+
+function openLeaderboardModal() {
+
+  $('leaderboardModal').hidden = false;
+
+  loadLeaderboard();
+}
+
+$('openLeaderboard').addEventListener(
+  'click',
+  openLeaderboardModal
+);
+
+$('endLeaderboard').addEventListener(
+  'click',
+  openLeaderboardModal
+);
+
+$('refreshLeaderboard').addEventListener(
+  'click',
+  loadLeaderboard
+);
+
+$('closeLeaderboard').addEventListener(
+  'click',
+  () => {
+    $('leaderboardModal').hidden = true;
+  }
+);
+
+/* End of version 4.1 update */
